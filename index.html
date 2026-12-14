@@ -210,6 +210,23 @@ dialog{padding:12px}
 .fld label.l .ev{margin-left:3px}
 .fld.wide{grid-column:span 2}
 @media (max-width:340px){.fld.wide{grid-column:auto}}
+/* ===== COMPACTO 2 ===== */
+.fld:not(:focus-within) .h{display:none}            /* la ayuda solo se ve al editar el campo */
+body.show-result .mini{display:none}                 /* el resumen ya está en Resultado */
+@media (min-width:980px){.mini{display:none}#panelResult{top:48px;max-height:calc(100vh - 58px)}}
+details.sec>summary{padding:5px 10px;font-size:14px}
+details.sec>summary::after{font-size:18px}
+.sec-body{padding:0 10px 7px;gap:4px 8px}
+.fld label.l{font-size:12px;margin-bottom:1px}
+.fld input[type=number],.fld input[type=time],.fld select{padding:2px 7px;min-height:28px;font-size:13.5px}
+.chip{padding:1px 8px;font-size:12px}
+.sw{min-height:26px}
+.card{padding:7px 10px;margin-bottom:6px}
+.kpi{padding:4px 8px}.kpi b{font-size:16px}.kpi span{font-size:10px}
+.layout{padding:6px;gap:8px}
+details.sec{margin-bottom:5px}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn.danger:hover{background:var(--bad);color:#fff}
 </style>
 </head>
 <body>

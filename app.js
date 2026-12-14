@@ -444,7 +444,8 @@
       (names.length ? names.map(function (n) { return '<div class="list-row"><span>' + esc(n) + '</span><button class="btn small" data-act="loadprof" data-n="' + esc(n) + '">Cargar</button><button class="btn ghost small" data-act="delprof" data-n="' + esc(n) + '">Borrar</button></div>'; }).join('') : '<p class="muted">Aún no hay perfiles. Guarda tu paella y tu fuego con un nombre para recuperarlos con un toque.</p>') +
       '<div class="row" style="display:flex;gap:8px;margin-top:8px"><input type="text" id="pn" maxlength="40" placeholder="Nombre del perfil (p. ej. Mi paella 46 cm, gas)"><button class="btn primary" data-act="saveprof2">Guardar</button></div>' +
       '<div class="sub" style="margin-top:14px">Datos</div><div class="actions">' +
-      '<button class="btn" data-act="export">Exportar JSON</button><button class="btn" data-act="import">Importar JSON</button><button class="btn" data-act="reset">Restablecer valores</button></div>' +
+      '<button class="btn" data-act="export">Exportar JSON</button><button class="btn" data-act="import">Importar JSON</button><button class="btn" data-act="reset">Restablecer valores</button><button class="btn danger" data-act="wipe">Borrar todo lo guardado</button></div>' +
+      '<p class="muted">«Restablecer valores» solo devuelve el formulario a los de la guía. «Borrar todo lo guardado» elimina además perfiles, fichas de calibración y preferencias.</p>' +
       '<div class="sub" style="margin-top:14px">Visualización</div><label class="sw"><input type="checkbox" id="evt"' + (document.body.classList.contains('noev') ? '' : ' checked') + '><i></i><span>Mostrar etiquetas de evidencia (F / P / I)</span></label>' +
       '<p class="muted"><span class="ev F">F</span> dato de fuente citada · <span class="ev P">P</span> práctica extendida · <span class="ev I">I</span> inferencia a calibrar.</p>' +
       '<div class="sub" style="margin-top:14px">Instalar</div><p class="muted">En Chrome/Edge/Android pulsa «Instalar» (si aparece). En iPhone: Compartir → «Añadir a pantalla de inicio». Requiere abrirla desde una dirección https (por ejemplo GitHub Pages) o localhost; funciona sin conexión tras la primera visita.</p>' +
@@ -495,6 +496,15 @@
     else if (a === 'export') doExport();
     else if (a === 'import') doImport();
     else if (a === 'reset') { if (confirm('¿Restablecer todos los valores a los de la guía? Los perfiles y fichas no se borran.')) { S = Object.assign({}, E.DEFAULTS, { estacion: E.seasonFromDate() }); LS.set(KS, S); syncInputs(); refresh(); dlgClose(); toast('Valores restablecidos'); } }
+    else if (a === 'wipe') {
+      var np = Object.keys(profiles()).length, nf2 = fichas().length;
+      if (confirm('¿Borrar TODO lo guardado en este dispositivo?\n\n• Valores actuales\n• ' + np + ' perfil(es)\n• ' + nf2 + ' ficha(s) de calibración\n• Preferencias de visualización\n\nNo se puede deshacer (exporta antes un JSON si quieres copia).')) {
+        [KS, KP, KF, KE].forEach(function (k) { try { localStorage.removeItem(k); } catch (err) { /* sin almacenamiento */ } });
+        document.body.classList.remove('noev');
+        S = Object.assign({}, E.DEFAULTS, { estacion: E.seasonFromDate() });
+        syncInputs(); refresh(); dlgClose(); toast('Datos borrados');
+      }
+    }
     else if (a === 'newficha') openFichaDialog();
     else if (a === 'exportfichas') copyText(fichas().map(function (f) { return f.fecha + ' | ' + f.resumen + ' | grano: ' + f.grano + ' | socarrat: ' + f.socarrat + (f.lena ? ' | leña ' + f.lena + ' kg' : '') + (f.cambio ? ' | cambio: ' + f.cambio : ''); }).join('\n'));
     else if (a === 'delficha') { var fs = fichas(); fs.splice(+b.dataset.i, 1); LS.set(KF, fs); renderResult(); }
