@@ -1,6 +1,7 @@
 /* Service worker: la app funciona sin conexión tras la primera visita.
    Al cambiar cualquier archivo, sube el número de VERSION para que los usuarios reciban la actualización. */
-const VERSION = 'paella-v4';
+const PREFIJO = 'paella-';
+const VERSION = PREFIJO + 'v5';
 const ASSETS = ['./', 'index.html', 'engine.js', 'app.js', 'manifest.webmanifest', 'icon.svg',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 
@@ -8,7 +9,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith(PREFIJO) && k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request;
